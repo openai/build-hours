@@ -64,7 +64,7 @@ You can freely interrupt the model at any time in push-to-talk or VAD mode.
 ## Using a relay server
 
 If you would like to build a more robust implementation and play around with the reference
-client using your own server, we have included a Node.js [Relay Server](/relay-server/index.js).
+client using your own server, we have included a Node.js [Relay Server](./relay-server/index.js).
 
 ```shell
 $ npm run relay
@@ -80,7 +80,7 @@ REACT_APP_LOCAL_RELAY_SERVER_URL=http://localhost:8081
 ```
 
 You will need to restart both your React app and relay server for the `.env.` changes
-to take effect. The local server URL is loaded via [`ConsolePage.tsx`](/src/pages/ConsolePage.tsx).
+to take effect. The local server URL is loaded via [`ConsolePage.tsx`](./src/pages/ConsolePage.tsx).
 To stop using the relay server at any time, simply delete the environment
 variable or set it to empty string.
 
