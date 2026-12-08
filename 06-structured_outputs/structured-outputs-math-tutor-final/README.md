@@ -1,6 +1,6 @@
 # Math Tutor demo using Structured Outputs
 
-A simple Math Tutor demo built with [Next.js](https://nextjs.org/docs), leveraging [Structured Outputs](TODO: ADD LINK) with the OpenAI Chat Completions API to display structured UI components.
+A simple Math Tutor demo built with [Next.js](https://nextjs.org/docs), leveraging [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) with the OpenAI Chat Completions API to display structured UI components.
 
 In this demo, the user can input a math problem and go through the solution step by step.
 <br/>
@@ -9,39 +9,37 @@ In this demo, the user can input a math problem and go through the solution step
 
 ## Demo Setup
 
-### 1. Clone repo
+### 1. Check out this demo
 
 ```shell
-git clone https://github.com/openai/structured-outputs-demo.git
-cd structured-outputs-demo
+git clone --filter=blob:none --sparse https://github.com/openai/build-hours.git
+cd build-hours
+git sparse-checkout set 06-structured_outputs/structured-outputs-math-tutor-final
+cd 06-structured_outputs/structured-outputs-math-tutor-final
 ```
+
+If you already cloned Build Hours, open `06-structured_outputs/structured-outputs-math-tutor-final` in your checkout instead.
 
 ### 2. Set your [OpenAI API key](https://platform.openai.com/api-keys)
 
-```shell
-export OPENAI_API_KEY="sk_..."
-```
+To request a solution, create a `.env.local` file in this demo directory:
 
-(or in `.env.example` and rename it to `.env`).
+```dotenv
+OPENAI_API_KEY=your_openai_api_key_here
+```
 
 ### 3. Install dependencies
 
-If you don't have pnpm already installed, run
+Use the pnpm version pinned in `package.json` to install from the existing lockfile:
 
 ```shell
-npm i -g pnpm
-```
-
-Then install dependencies with pnpm:
-
-```shell
-pnpm install
+npx --yes pnpm@8.6.3 install --frozen-lockfile
 ```
 
 ### 4. Run
 
 ```shell
-pnpm dev
+npx --yes pnpm@8.6.3 dev
 ```
 
 The app will run on [http://localhost:3000](http://localhost:3000).
@@ -58,7 +56,7 @@ To see what's happening behind the scenes, you can toggle the sidebar (top right
 
 ### API call
 
-The Chat Completions API call can be found in `api/math_tutor/route.ts`. It uses a prompt and a json schema defined in `api/math_tutor/config.ts`.
+The Chat Completions request, prompt, and response schema are defined in [`app/api/math_responses/route.ts`](app/api/math_responses/route.ts).
 
 The result is then used in the main page to display the structured solution steps and the final answer.
 
