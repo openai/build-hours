@@ -4,7 +4,7 @@ import re
 from uuid import uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import Integer, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import ActivityEvent, Comment, Tag, Task
@@ -32,6 +32,13 @@ def slugify(value: str) -> str:
     return slug[:54] or str(uuid4())[:8]
 
 
+def next_issue_key(session: Session) -> str:
+    prefix = "CLS-"
+    number = func.substr(Task.issue_key, len(prefix) + 1).cast(Integer)
+    highest = session.scalar(select(func.max(number)))
+    return f"{prefix}{max(highest or 0, 100) + 1}"
+
+
 class TaskService:
     def list(self, session: Session) -> list[Task]:
         return list(
@@ -45,8 +52,7 @@ class TaskService:
         return task
 
     def create(self, session: Session, payload: TaskCreate) -> Task:
-        issue_number = (session.scalar(select(func.count(Task.id))) or 0) + 101
-        issue_key = f"CLS-{issue_number}"
+        issue_key = next_issue_key(session)
         task = Task(
             issue_key=issue_key,
             title=payload.title,
@@ -72,8 +78,7 @@ class TaskService:
         return self.get(session, task.id)
 
     def clone(self, session: Session, source: Task) -> Task:
-        issue_number = (session.scalar(select(func.count(Task.id))) or 0) + 101
-        issue_key = f"CLS-{issue_number}"
+        issue_key = next_issue_key(session)
         task = Task(
             issue_key=issue_key,
             title=source.title,

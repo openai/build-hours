@@ -132,6 +132,20 @@ def test_composer_create_stages_attached_files_in_one_request(
     assert task["runs"] == []
 
 
+def test_create_and_clone_after_deleting_an_earlier_task(client: TestClient) -> None:
+    first = client.post("/api/tasks", json={"title": "First"}).json()
+    second = client.post("/api/tasks", json={"title": "Second"}).json()
+    assert client.delete(f"/api/tasks/{first['id']}").status_code == 204
+
+    created = client.post("/api/tasks", json={"title": "Third"})
+    assert created.status_code == 201
+    assert created.json()["issue_key"] == "CLS-103"
+
+    cloned = client.post(f"/api/tasks/{second['id']}/clone")
+    assert cloned.status_code == 201
+    assert cloned.json()["issue_key"] == "CLS-104"
+
+
 def test_clone_copies_task_and_files_without_history_or_runs(client: TestClient) -> None:
     source = client.post(
         "/api/tasks",
