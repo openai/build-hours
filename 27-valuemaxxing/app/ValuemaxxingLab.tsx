@@ -792,6 +792,7 @@ export default function ValuemaxxingLab() {
   const [cells, setCells] = useState<MatrixCell[]>(() =>
     defaultRun ? cellsForRun(defaultRun) : [],
   );
+  const [resultsPrompt, setResultsPrompt] = useState(prompt);
   const [isRunning, setIsRunning] = useState(false);
   const [inspecting, setInspecting] = useState<MatrixRunResult | null>(null);
   const [configured, setConfigured] = useState<boolean | null>(null);
@@ -843,6 +844,7 @@ export default function ValuemaxxingLab() {
           if (normalized.length && !BUNDLED_EXAMPLE_RUNS.length) {
             const latest = normalized[0];
             setPrompt(latest.prompt);
+            setResultsPrompt(latest.prompt);
             setSelections(
               new Set(
                 latest.items.map((item) =>
@@ -982,6 +984,7 @@ export default function ValuemaxxingLab() {
       ...selection,
       status: "queued",
     }));
+    setResultsPrompt(runPrompt);
     setCells(jobs);
     window.setTimeout(
       () =>
@@ -1071,9 +1074,9 @@ export default function ValuemaxxingLab() {
 
   const exportRun = () => {
     if (!completedResults.length) return;
-    downloadJson(resultFilename(prompt), {
+    downloadJson(resultFilename(resultsPrompt), {
       schemaVersion: 1,
-      prompt,
+      prompt: resultsPrompt,
       createdAt: new Date().toISOString(),
       pricing,
       items: completedResults,
@@ -1087,6 +1090,7 @@ export default function ValuemaxxingLab() {
     if (!saved) return;
     matrixRunSession.current.detach();
     setPrompt(saved.prompt);
+    setResultsPrompt(saved.prompt);
     setSelections(
       new Set(
         saved.items.map((item) => selectionKey(item.model, item.effort)),
@@ -1134,6 +1138,7 @@ export default function ValuemaxxingLab() {
           : "Imported run";
       matrixRunSession.current.detach();
       setPrompt(importedPrompt);
+      setResultsPrompt(importedPrompt);
       setSelections(
         new Set(
           normalizedItems.map((item) =>
